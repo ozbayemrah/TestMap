@@ -1,11 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import cesium from 'vite-plugin-cesium';
+import { GH_PAGES_SUBPATH } from './gh-pages.config.mjs';
 
 export default defineConfig(({ command }) => ({
   // Served from https://ozbayemrah.github.io/SPEN-Satellite-Network/ on GitHub Pages;
   // stays "/" for local dev so the Vite dev server proxy keeps working.
-  base: command === 'build' ? '/SPEN-Satellite-Network/' : '/',
+  base: command === 'build' ? `/${GH_PAGES_SUBPATH}/` : '/',
   plugins: [react(), cesium()],
   server: {
     port: 5173,
