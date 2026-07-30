@@ -242,7 +242,9 @@ spen/
 
 ## Author
 
-Created by [Emrah Özbay](https://github.com/ozbayemrah).
+Original source created by [MuraliKannan172](https://github.com/MuraliKannan172),
+adjusted to fit the SPEN portfolio project by [Emrah Özbay](https://github.com/ozbayemrah)
+with additional features.
 
 ## License
 
