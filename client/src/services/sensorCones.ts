@@ -23,6 +23,7 @@ export const PURPOSE_COLORS: Record<string, string> = {
   Navigation: '#7b2ffc',
   'Crewed station': '#feca57',
   Surveillance: '#ff6b81',
+  Debris: '#576574',
 };
 
 const FALLBACK_PALETTE = ['#ff0055', '#00ff87', '#54a0ff', '#ff6b81', '#7b2ffc', '#00d4ff'];

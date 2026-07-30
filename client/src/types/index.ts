@@ -164,6 +164,9 @@ export interface SatellitesResponse {
   timestamp: string;
 }
 
+/** Which TLE catalog(s) the satellite layer renders. */
+export type SatelliteMode = 'satellites' | 'debris' | 'all';
+
 /* ------------------------------ News ------------------------------ */
 
 export type NewsCategory =

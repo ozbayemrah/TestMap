@@ -238,15 +238,20 @@ router.get('/ships', (_req, res) => {
 /* =============================== SATELLITES =============================== */
 
 let satRecords = null;
+let debrisRecords = null;
+
+/** CelesTrak's free, keyless catalogs of tracked debris from known breakup events. */
+const DEBRIS_GROUPS = ['fengyun-1c-debris', 'iridium-33-debris', 'cosmos-2251-debris'];
 
 function classifyPurpose(name) {
   const n = name.toUpperCase();
+  if (/\bDEB\b/.test(n)) return 'Debris';
   if (/(USA |KH-|COSMOS|YAOGAN|OFEK|LACROSSE)/.test(n)) return 'Reconnaissance';
   if (/(STARLINK|IRIDIUM|INTELSAT|SES |ONEWEB)/.test(n)) return 'Communications';
   if (/(NOAA|METEOR|METOP|GOES|HIMAWARI|SENTINEL|LANDSAT|TERRA|AQUA|HST)/.test(n)) return 'Earth observation';
   if (/(NAVSTAR|GPS|GLONASS|GALILEO|BEIDOU)/.test(n)) return 'Navigation';
   if (/(ISS|TIANGONG|CSS)/.test(n)) return 'Crewed station';
-  if (/(R\/B|CZ-|SL-\d|ATLAS|DELTA \d|AGENA|CENTAUR|DEB)/.test(n)) return 'Rocket body';
+  if (/(R\/B|CZ-|SL-\d|ATLAS|DELTA \d|AGENA|CENTAUR)/.test(n)) return 'Rocket body';
   return 'Surveillance';
 }
 
@@ -288,6 +293,26 @@ async function ensureSatRecords() {
   return satRecords;
 }
 
+/** Fetches and merges CelesTrak's tracked-debris-event catalogs (best-effort, no fallback). */
+async function ensureDebrisRecords() {
+  if (debrisRecords) return debrisRecords;
+  const merged = [];
+  for (const group of DEBRIS_GROUPS) {
+    try {
+      const { data } = await axios.get(
+        `https://celestrak.org/NORAD/elements/gp.php?GROUP=${group}&FORMAT=tle`,
+        { timeout: 8000, responseType: 'text' },
+      );
+      merged.push(...buildSatRecords(String(data)));
+    } catch (err) {
+      console.warn(`[live] CelesTrak debris group "${group}" unavailable:`, err.message);
+    }
+  }
+  console.log(`[live] Loaded ${merged.length} tracked debris objects from CelesTrak.`);
+  debrisRecords = merged;
+  return debrisRecords;
+}
+
 function propagateGeodetic(satrec, date) {
   const pv = satellite.propagate(satrec, date);
   if (!pv || !pv.position || typeof pv.position === 'boolean') return null;
@@ -309,46 +334,60 @@ function parametricPosition(index, timeMs) {
   return { lon, lat, alt: 500 + (index % 7) * 60 };
 }
 
-// GET /api/layers/live/satellites
-router.get('/satellites', async (_req, res) => {
-  try {
-    const records = await ensureSatRecords();
-    const now = new Date();
-    const ahead = new Date(now.getTime() + 1000);
-    const satellites = [];
+/** Propagates a set of TLE records to current positions, in the shared satellite payload shape. */
+function buildSatellitePayload(records, idPrefix) {
+  const now = new Date();
+  const ahead = new Date(now.getTime() + 1000);
+  const satellites = [];
 
-    records.forEach(({ name, satrec }, index) => {
-      let pos = propagateGeodetic(satrec, now);
-      let velocityHint = null;
-      if (pos) {
-        const next = propagateGeodetic(satrec, ahead);
-        if (next) velocityHint = next;
-      } else {
-        pos = parametricPosition(index, now.getTime());
-      }
+  records.forEach(({ name, satrec }, index) => {
+    let pos = propagateGeodetic(satrec, now);
+    let velocityHint = null;
+    if (pos) {
+      const next = propagateGeodetic(satrec, ahead);
+      if (next) velocityHint = next;
+    } else {
+      pos = parametricPosition(index, now.getTime());
+    }
 
-      let heading = 0;
-      let speed = 7100; // typical LEO ground-track speed, m/s
-      if (velocityHint) {
-        const dLat = velocityHint.lat - pos.lat;
-        const dLon = velocityHint.lon - pos.lon;
-        heading = ((Math.atan2(dLon, dLat) * 180) / Math.PI + 360) % 360;
-        speed = Math.min(8000, Math.hypot(dLat * 111_320, dLon * 85_000));
-      }
+    let heading = 0;
+    let speed = 7100; // typical LEO ground-track speed, m/s
+    if (velocityHint) {
+      const dLat = velocityHint.lat - pos.lat;
+      const dLon = velocityHint.lon - pos.lon;
+      heading = ((Math.atan2(dLon, dLat) * 180) / Math.PI + 360) % 360;
+      speed = Math.min(8000, Math.hypot(dLat * 111_320, dLon * 85_000));
+    }
 
-      satellites.push({
-        id: `sat_${index}`,
-        name,
-        lon: Number(pos.lon.toFixed(3)),
-        lat: Number(pos.lat.toFixed(3)),
-        alt: Number(pos.alt.toFixed(1)),
-        heading: Number(heading.toFixed(0)),
-        speed: Number(speed.toFixed(0)),
-        purpose: classifyPurpose(name),
-      });
+    satellites.push({
+      id: `${idPrefix}_${index}`,
+      name,
+      lon: Number(pos.lon.toFixed(3)),
+      lat: Number(pos.lat.toFixed(3)),
+      alt: Number(pos.alt.toFixed(1)),
+      heading: Number(heading.toFixed(0)),
+      speed: Number(speed.toFixed(0)),
+      purpose: classifyPurpose(name),
     });
+  });
 
-    res.json({ satellites, source: 'tle-propagation', timestamp: new Date().toISOString() });
+  return satellites;
+}
+
+// GET /api/layers/live/satellites?mode=satellites|debris|all
+router.get('/satellites', async (req, res) => {
+  try {
+    const mode = ['satellites', 'debris', 'all'].includes(req.query.mode) ? req.query.mode : 'satellites';
+
+    let satellites = [];
+    if (mode === 'satellites' || mode === 'all') {
+      satellites = satellites.concat(buildSatellitePayload(await ensureSatRecords(), 'sat'));
+    }
+    if (mode === 'debris' || mode === 'all') {
+      satellites = satellites.concat(buildSatellitePayload(await ensureDebrisRecords(), 'deb'));
+    }
+
+    res.json({ satellites, source: 'tle-propagation', mode, timestamp: new Date().toISOString() });
   } catch (err) {
     console.error('[live] satellites error:', err);
     res.status(500).json({ status: 'error', error: 'Failed to compute satellite positions.' });

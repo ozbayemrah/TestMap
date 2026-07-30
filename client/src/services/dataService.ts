@@ -4,6 +4,7 @@ import type {
   GeocodeResponse,
   NewsCategory,
   NewsResponse,
+  SatelliteMode,
   SatellitesResponse,
   ShipsResponse,
 } from '../types';
@@ -29,8 +30,8 @@ export async function fetchShips(): Promise<ShipsResponse> {
   return data;
 }
 
-export async function fetchSatellites(): Promise<SatellitesResponse> {
-  const { data } = await http.get<SatellitesResponse>('/layers/live/satellites');
+export async function fetchSatellites(mode: SatelliteMode = 'satellites'): Promise<SatellitesResponse> {
+  const { data } = await http.get<SatellitesResponse>('/layers/live/satellites', { params: { mode } });
   return data;
 }
 

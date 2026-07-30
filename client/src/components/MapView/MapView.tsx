@@ -12,6 +12,7 @@ import { Tooltip } from '../UI/Tooltip';
 import { FeatureInfoCard } from './FeatureInfoCard';
 import { MapControls } from './MapControls';
 import { MapLegend } from './MapLegend';
+import { SatelliteWatchToggle } from './SatelliteWatchToggle';
 
 /** Hosts the Cesium globe, its overlay controls, legend and hover tooltip. */
 export function MapView() {
@@ -60,6 +61,9 @@ export function MapView() {
       ) : null}
       <Tooltip data={tooltip} />
       {selected ? <FeatureInfoCard feature={selected} onClose={clearSelection} /> : null}
+      <div className="absolute left-3 top-3 z-40">
+        <SatelliteWatchToggle />
+      </div>
       <div className="absolute bottom-10 left-3 z-40 flex flex-col items-start gap-2">
         <LayerControls />
         <div className="flex items-end gap-2">

@@ -84,6 +84,7 @@ export function useLiveData(): void {
   const layers = useMapStore((s) => s.layers);
   const setStats = useMapStore((s) => s.setStats);
   const setLayerFeatureCount = useMapStore((s) => s.setLayerFeatureCount);
+  const satelliteMode = useMapStore((s) => s.satelliteMode);
 
   const flightsActive = layers.aviation.visible || layers.militaryActivity.visible;
 
@@ -121,20 +122,33 @@ export function useLiveData(): void {
     }
   });
 
-  usePoll(Boolean(runtime), SATELLITES_REFRESH_MS, async () => {
-    if (!runtime) return;
-    try {
-      const { satellites } = await fetchSatellites();
-      setStats({ satellites: satellites.length });
-      if (!layers.orbitalSurveillance.visible) return;
-      setLayerFeatureCount(
-        'orbitalSurveillance',
-        runtime.renderer.updateMoving(LAYER_MAP.orbitalSurveillance, satellites.map(satToMover), SATELLITES_REFRESH_MS),
-      );
-    } catch {
-      /* server offline */
-    }
-  });
+  // Its own effect (rather than usePoll) so switching satellite watch modes
+  // tears down the old interval and fetches the new catalog immediately.
+  useEffect(() => {
+    if (!runtime) return undefined;
+    let cancelled = false;
+    const tick = async () => {
+      try {
+        const { satellites } = await fetchSatellites(satelliteMode);
+        if (cancelled) return;
+        setStats({ satellites: satellites.length });
+        if (!layers.orbitalSurveillance.visible) return;
+        setLayerFeatureCount(
+          'orbitalSurveillance',
+          runtime.renderer.updateMoving(LAYER_MAP.orbitalSurveillance, satellites.map(satToMover), SATELLITES_REFRESH_MS),
+        );
+      } catch {
+        /* server offline */
+      }
+    };
+    void tick();
+    const timer = window.setInterval(() => void tick(), SATELLITES_REFRESH_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [Boolean(runtime), satelliteMode]);
 
   // Simulated dynamic layers (client-side generators).
   usePoll(Boolean(runtime) && layers.cyberThreats.visible, CYBER_REFRESH_MS, () => {

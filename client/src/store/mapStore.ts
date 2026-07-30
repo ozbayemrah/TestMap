@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { LAYERS } from '../data/layerConfig';
-import type { LayerId } from '../types';
+import type { LayerId, SatelliteMode } from '../types';
 
 interface LayerRuntimeState {
   visible: boolean;
@@ -24,6 +24,9 @@ export interface MapState {
     ships: number;
     satellites: number;
   };
+  /** Which TLE catalog(s) the orbital surveillance layer renders. */
+  satelliteMode: SatelliteMode;
+  setSatelliteMode: (mode: SatelliteMode) => void;
   toggleLayer: (id: LayerId) => void;
   setLayerVisible: (id: LayerId, visible: boolean) => void;
   toggleAllLayers: (visible: boolean) => void;
@@ -50,6 +53,7 @@ export const useMapStore = create<MapState>((set) => ({
   view: { mode: '3D' },
   ui: { sidebarOpen: isDesktop, layerPanelOpen: isDesktop, assistantOpen: false },
   stats: { flights: 0, ships: 0, satellites: 0 },
+  satelliteMode: 'satellites',
 
   toggleLayer: (id) =>
     set((state) => ({
@@ -86,6 +90,7 @@ export const useMapStore = create<MapState>((set) => ({
   setLayerPanelOpen: (open) => set((state) => ({ ui: { ...state.ui, layerPanelOpen: open } })),
   setAssistantOpen: (open) => set((state) => ({ ui: { ...state.ui, assistantOpen: open } })),
   setStats: (partial) => set((state) => ({ stats: { ...state.stats, ...partial } })),
+  setSatelliteMode: (mode) => set({ satelliteMode: mode }),
 }));
 
 export const selectActiveLayerCount = (state: MapState): number =>
