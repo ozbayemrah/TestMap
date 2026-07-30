@@ -8,6 +8,7 @@ import type {
   SatellitesResponse,
   ShipsResponse,
 } from '../types';
+import { fetchClientSatellites } from './satelliteTle';
 import { API_BASE } from '../utils/constants';
 
 const http = axios.create({
@@ -31,8 +32,15 @@ export async function fetchShips(): Promise<ShipsResponse> {
 }
 
 export async function fetchSatellites(mode: SatelliteMode = 'satellites'): Promise<SatellitesResponse> {
-  const { data } = await http.get<SatellitesResponse>('/layers/live/satellites', { params: { mode } });
-  return data;
+  try {
+    const { data } = await http.get<SatellitesResponse>('/layers/live/satellites', { params: { mode } });
+    return data;
+  } catch {
+    // No backend reachable (e.g. the static GitHub Pages deploy) — compute
+    // positions straight from CelesTrak in the browser instead.
+    const satellites = await fetchClientSatellites(mode);
+    return { satellites, source: 'client-tle-propagation', timestamp: new Date().toISOString() };
+  }
 }
 
 /** Place-name lookup, proxied through the server (cached, rate-limited). */
