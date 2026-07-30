@@ -1,0 +1,116 @@
+@import './styles/theme.css';
+@import './styles/glass.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  /* Scales all rem-based spacing/typography with viewport width so the HUD
+     stays legible on large/high-res displays instead of pinning to a fixed
+     px baseline tuned for one screen size. */
+  font-size: clamp(26px, 1.1vw + 22px, 34px);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: rgb(var(--c-base));
+  color: rgb(var(--c-text));
+  font-family: 'Geist Mono', 'IBM Plex Mono', monospace;
+  overflow: hidden;
+}
+
+/* ---- Square everything: the SPEN tactical HUD has no rounded corners ---- */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+/* ---- HUD atmosphere: subtle vignette over the whole app ---- */
+.hud-overlay::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  background: radial-gradient(ellipse at center, transparent 62%, rgb(var(--c-base) / 0.5) 100%);
+}
+
+.panel-title {
+  font-family: '42dot Sans', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---- Tactical inverted header bar: light strip, dark text ----
+   Matches the DCUI card title convention from the SPEN design system.
+   Child text should use text-accent-contrast (see tailwind.config.js)
+   instead of text-primary/secondary/accent so it reads on the light fill. */
+.tac-header-bar {
+  background: rgb(var(--c-accent-glow));
+  color: rgb(var(--c-accent-contrast));
+}
+
+/* Utility kept for inner scroll containers (styling comes from glass.css). */
+.scroll-thin {
+  scrollbar-width: thin;
+}
+
+/* ---- Cesium chrome ---- */
+.cesium-viewer-bottom {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.cesium-viewer-bottom:hover {
+  opacity: 1;
+  filter: none;
+}
+/* Cesium renders its attribution in white — invert it so it stays legible
+   (and properly attributed) on the ivory theme. */
+:root[data-theme='light'] .cesium-viewer-bottom {
+  opacity: 0.75;
+  filter: invert(1) grayscale(1);
+}
+:root[data-theme='light'] .cesium-viewer-bottom:hover {
+  opacity: 1;
+  filter: invert(1);
+}
+.cesium-widget-credits {
+  font-size: 10px !important;
+}
+
+/* ---- News skeleton shimmer ---- */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-sheen) 50%,
+    var(--skeleton-base) 75%
+  );
+  background-size: 800px 100%;
+}
+
+/* ---- Focus visibility (accessibility) ---- */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+[role='switch']:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

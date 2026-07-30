@@ -1,0 +1,222 @@
+/* ============================================================
+   SPEN — Glass surfaces & 3D effects
+   All colour comes from theme.css tokens, so every surface
+   re-skins with [data-theme] automatically.
+   ============================================================ */
+
+/* ---- Animated atmosphere (behind everything) ---- */
+.cyber-background {
+  background:
+    radial-gradient(circle at 20% 50%, var(--bg-wash-1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, var(--bg-wash-2) 0%, transparent 50%),
+    radial-gradient(circle at 50% 80%, var(--bg-wash-3) 0%, transparent 50%),
+    var(--bg-page);
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+}
+
+.cyber-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 50px 50px;
+  position: fixed;
+  inset: -50px;
+  z-index: -1;
+  animation: gridMove 20s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes gridMove {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(50px, 50px); }
+}
+
+/* ---- Core glass surface (shared by .panel and .glass-card) ----
+   The 8 background-image layers below draw tactical corner brackets
+   (no extra DOM needed) in the theme's dashed-border colour. ---- */
+.panel,
+.glass-card {
+  background-color: var(--glass-tint);
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border));
+  background-size:
+    20px 4px, 4px 20px, 20px 4px, 4px 20px,
+    20px 4px, 4px 20px, 20px 4px, 4px 20px;
+  background-position:
+    left 6px top 6px, left 6px top 6px,
+    right 6px top 6px, right 6px top 6px,
+    left 6px bottom 6px, left 6px bottom 6px,
+    right 6px bottom 6px, right 6px bottom 6px;
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px dashed var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition:
+    border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.3s ease;
+}
+
+.glass-card:hover {
+  border-color: rgb(var(--c-accent-glow) / 0.75);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+/* Opaque variant for dense content that must stay legible over the globe. */
+.glass-solid {
+  background-color: var(--glass-solid);
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border)),
+    linear-gradient(var(--glass-border), var(--glass-border));
+  background-size:
+    20px 4px, 4px 20px, 20px 4px, 4px 20px,
+    20px 4px, 4px 20px, 20px 4px, 4px 20px;
+  background-position:
+    left 6px top 6px, left 6px top 6px,
+    right 6px top 6px, right 6px top 6px,
+    left 6px bottom 6px, left 6px bottom 6px,
+    right 6px bottom 6px, right 6px bottom 6px;
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px dashed var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ---- 3D tilt cards (set --mouse-x / --mouse-y in [-0.5, 0.5] via JS) ---- */
+.cyber-card {
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.cyber-card:hover {
+  transform:
+    perspective(1000px)
+    rotateX(calc(var(--mouse-y, 0) * -8deg))
+    rotateY(calc(var(--mouse-x, 0) * 8deg))
+    translateZ(10px);
+}
+
+/* ---- Tactical "engaged" halo — a slow monochrome pulse, no colour ring ---- */
+.glow-border {
+  position: relative;
+  z-index: 0;
+}
+
+.glow-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 0 0 1px rgb(var(--c-accent-glow) / 0.2);
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.glow-border:hover::before,
+.glow-border.glow-active::before {
+  opacity: 1;
+  animation: tacPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes tacPulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgb(var(--c-accent-glow) / 0.2); }
+  50% { box-shadow: 0 0 12px 1px rgb(var(--c-accent-glow) / 0.4); }
+}
+
+/* ---- Holographic shimmer (status badges) ---- */
+.holo-badge {
+  background: linear-gradient(
+    100deg,
+    rgb(var(--c-accent) / 0.18),
+    rgb(var(--c-accent-2) / 0.18),
+    rgb(var(--c-accent-glow) / 0.2),
+    rgb(var(--c-accent) / 0.18)
+  );
+  background-size: 300% 100%;
+  animation: holoShift 1.5s ease-in-out infinite;
+}
+
+@keyframes holoShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ---- Glass gradient scrollbar ---- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, rgb(var(--c-accent)), rgb(var(--c-accent-2)));
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--c-accent) / 0.5) transparent;
+}
+
+/* ---- Neon brand glow ---- */
+.brand-glow {
+  text-shadow: var(--brand-glow);
+}
+
+/* ---- Markdown inside chat bubbles ---- */
+.chat-markdown p { margin: 0; }
+.chat-markdown a { color: rgb(var(--c-accent)); text-decoration: underline; }
+.chat-markdown ul,
+.chat-markdown ol { margin: 0; padding-left: 1.1rem; }
+.chat-markdown li { margin: 0.15rem 0; }
+.chat-markdown code {
+  background: rgb(var(--c-accent) / 0.12);
+  padding: 0 3px;
+  font-family: 'Geist Mono', 'IBM Plex Mono', monospace;
+  font-size: 0.92em;
+}
+.chat-markdown strong { color: rgb(var(--c-text)); }
+
+/* ---- Typing indicator ---- */
+.typing-dot {
+  animation: typingBounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cyber-grid,
+  .glow-border::before,
+  .holo-badge,
+  .cyber-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "spen-server",
+  "private": true,
+  "version": "2.0.0",
+  "description": "SPEN Global Intelligence Dashboard — backend server (news aggregation + live data).",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon index.js",
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "rss-parser": "^3.13.0",
+    "satellite.js": "^5.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}
