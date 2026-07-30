@@ -60,6 +60,8 @@ function satToMover(s: LiveSatellite): MovingEntity {
     severity: 'medium',
     description: `${s.purpose} · alt ${Math.round(s.alt)} km`,
     coneColor: coneColorFor(s.purpose, s.id),
+    // Debris doesn't observe anything — no sensor cone, just a hazard marker.
+    noCone: s.purpose === 'Debris',
   };
 }
 

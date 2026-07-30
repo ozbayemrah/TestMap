@@ -295,7 +295,9 @@ async function ensureSatRecords() {
 
 /** Fetches and merges CelesTrak's tracked-debris-event catalogs (best-effort, no fallback). */
 async function ensureDebrisRecords() {
-  if (debrisRecords) return debrisRecords;
+  // Don't permanently cache a failed fetch — an empty array is truthy, so a
+  // transient outage would otherwise wedge this at zero results forever.
+  if (debrisRecords && debrisRecords.length > 0) return debrisRecords;
   const merged = [];
   for (const group of DEBRIS_GROUPS) {
     try {
@@ -334,8 +336,13 @@ function parametricPosition(index, timeMs) {
   return { lon, lat, alt: 500 + (index % 7) * 60 };
 }
 
-/** Propagates a set of TLE records to current positions, in the shared satellite payload shape. */
-function buildSatellitePayload(records, idPrefix) {
+/**
+ * Propagates a set of TLE records to current positions, in the shared
+ * satellite payload shape. `forcedPurpose`, when given, overrides name-based
+ * classification — used for the debris catalogs, since every object in them
+ * is debris regardless of whether its own TLE name happens to contain "DEB".
+ */
+function buildSatellitePayload(records, idPrefix, forcedPurpose) {
   const now = new Date();
   const ahead = new Date(now.getTime() + 1000);
   const satellites = [];
@@ -367,7 +374,7 @@ function buildSatellitePayload(records, idPrefix) {
       alt: Number(pos.alt.toFixed(1)),
       heading: Number(heading.toFixed(0)),
       speed: Number(speed.toFixed(0)),
-      purpose: classifyPurpose(name),
+      purpose: forcedPurpose ?? classifyPurpose(name),
     });
   });
 
@@ -384,7 +391,7 @@ router.get('/satellites', async (req, res) => {
       satellites = satellites.concat(buildSatellitePayload(await ensureSatRecords(), 'sat'));
     }
     if (mode === 'debris' || mode === 'all') {
-      satellites = satellites.concat(buildSatellitePayload(await ensureDebrisRecords(), 'deb'));
+      satellites = satellites.concat(buildSatellitePayload(await ensureDebrisRecords(), 'deb', 'Debris'));
     }
 
     res.json({ satellites, source: 'tle-propagation', mode, timestamp: new Date().toISOString() });

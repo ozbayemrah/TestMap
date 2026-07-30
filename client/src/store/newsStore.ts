@@ -12,12 +12,15 @@ export interface NewsState {
   source: string;
   /** Articles that appeared since the user last interacted with the feed. */
   newCount: number;
+  /** YYYY-MM-DD — when set, the feed shows historical headlines for that day instead of live news. */
+  historicalDate: string | null;
   setArticles: (articles: NewsArticle[], source: string) => void;
   setCategory: (category: NewsCategory) => void;
   toggleSource: (source: string) => void;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
   clearNewCount: () => void;
+  setHistoricalDate: (date: string | null) => void;
 }
 
 export const useNewsStore = create<NewsState>((set, get) => ({
@@ -29,6 +32,7 @@ export const useNewsStore = create<NewsState>((set, get) => ({
   lastUpdated: null,
   source: '—',
   newCount: 0,
+  historicalDate: null,
 
   setArticles: (articles, source) => {
     const previousIds = new Set(get().articles.map((a) => a.id));
@@ -52,6 +56,7 @@ export const useNewsStore = create<NewsState>((set, get) => ({
   setLoading: (loading) => set({ loading }),
   setError: (error) => set({ error }),
   clearNewCount: () => set({ newCount: 0 }),
+  setHistoricalDate: (date) => set({ historicalDate: date, newCount: 0 }),
 }));
 
 export const selectArticleSources = (state: NewsState): string[] =>

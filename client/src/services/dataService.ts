@@ -16,8 +16,9 @@ const http = axios.create({
   timeout: 12_000,
 });
 
-export async function fetchNews(category: NewsCategory, limit = 20): Promise<NewsResponse> {
-  const { data } = await http.get<NewsResponse>('/news', { params: { category, limit } });
+/** `date` (YYYY-MM-DD) switches to historical headlines for that day via GDELT. */
+export async function fetchNews(category: NewsCategory, limit = 20, date?: string): Promise<NewsResponse> {
+  const { data } = await http.get<NewsResponse>('/news', { params: { category, limit, date } });
   return data;
 }
 

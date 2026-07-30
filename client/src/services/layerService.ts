@@ -35,6 +35,8 @@ export interface MovingEntity {
   description: string;
   /** Overrides the layer color for this mover (also tints its sensor cone). */
   coneColor?: string;
+  /** Debris doesn't observe anything — skip its sensor cone even in the cone layer. */
+  noCone?: boolean;
 }
 
 /** Layers whose moving entities get animated ground-facing sensor cones. */
@@ -274,7 +276,7 @@ export class LayerRenderer {
         }
       }
 
-      if (config.id === CONE_LAYER_ID) {
+      if (config.id === CONE_LAYER_ID && !mover.noCone) {
         coneSats.push({ id: entityId, entity, color: mover.coneColor ?? config.color });
       }
     }

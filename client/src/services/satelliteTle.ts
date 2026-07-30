@@ -63,14 +63,16 @@ async function fetchTleGroup(group: string): Promise<string> {
 }
 
 async function ensureSatRecords(): Promise<SatRecord[]> {
-  if (satRecordsCache) return satRecordsCache;
+  if (satRecordsCache && satRecordsCache.length > 0) return satRecordsCache;
   const text = await fetchTleGroup('visual');
   satRecordsCache = buildSatRecords(text);
   return satRecordsCache;
 }
 
 async function ensureDebrisRecords(): Promise<SatRecord[]> {
-  if (debrisRecordsCache) return debrisRecordsCache;
+  // Don't permanently cache a failed fetch — an empty array is truthy, so a
+  // transient outage would otherwise wedge this at zero results forever.
+  if (debrisRecordsCache && debrisRecordsCache.length > 0) return debrisRecordsCache;
   const groups = await Promise.allSettled(DEBRIS_GROUPS.map(fetchTleGroup));
   const merged: SatRecord[] = [];
   for (const result of groups) {
@@ -107,7 +109,9 @@ function parametricPosition(index: number, timeMs: number): Geodetic {
   return { lon, lat, alt: 500 + (index % 7) * 60 };
 }
 
-function buildSatellitePayload(records: SatRecord[], idPrefix: string): LiveSatellite[] {
+/** `forcedPurpose` overrides name-based classification — every record in the
+ * debris catalogs is debris, regardless of whether its TLE name contains "DEB". */
+function buildSatellitePayload(records: SatRecord[], idPrefix: string, forcedPurpose?: string): LiveSatellite[] {
   const now = new Date();
   const ahead = new Date(now.getTime() + 1000);
   const satellites: LiveSatellite[] = [];
@@ -138,7 +142,7 @@ function buildSatellitePayload(records: SatRecord[], idPrefix: string): LiveSate
       alt: Number(pos.alt.toFixed(1)),
       heading: Number(heading.toFixed(0)),
       speed: Number(speed.toFixed(0)),
-      purpose: classifyPurpose(name),
+      purpose: forcedPurpose ?? classifyPurpose(name),
     });
   });
 
@@ -152,7 +156,7 @@ export async function fetchClientSatellites(mode: SatelliteMode): Promise<LiveSa
     satellites = satellites.concat(buildSatellitePayload(await ensureSatRecords(), 'sat'));
   }
   if (mode === 'debris' || mode === 'all') {
-    satellites = satellites.concat(buildSatellitePayload(await ensureDebrisRecords(), 'deb'));
+    satellites = satellites.concat(buildSatellitePayload(await ensureDebrisRecords(), 'deb', 'Debris'));
   }
   return satellites;
 }

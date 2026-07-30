@@ -5,6 +5,8 @@ import { timeAgo } from '../../utils/helpers';
 import { NewsFilters } from './NewsFilters';
 import { NewsItem, NewsItemSkeleton } from './NewsItem';
 
+const TODAY = new Date().toISOString().slice(0, 10);
+
 /** Right sidebar: real-time multi-source headlines with filters and auto-refresh. */
 export function NewsSidebar() {
   const open = useMapStore((s) => s.ui.sidebarOpen);
@@ -17,6 +19,8 @@ export function NewsSidebar() {
   const lastUpdated = useNewsStore((s) => s.lastUpdated);
   const newCount = useNewsStore((s) => s.newCount);
   const clearNewCount = useNewsStore((s) => s.clearNewCount);
+  const historicalDate = useNewsStore((s) => s.historicalDate);
+  const setHistoricalDate = useNewsStore((s) => s.setHistoricalDate);
   const { refresh } = useNews();
 
   if (!open) {
@@ -50,7 +54,9 @@ export function NewsSidebar() {
       <header className="tac-header-bar flex items-center justify-between px-3 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-cyber-red" aria-hidden />
-          <h2 className="panel-title text-sm text-accent-contrast">World News</h2>
+          <h2 className="panel-title text-sm text-accent-contrast">
+            {historicalDate ? `As of ${historicalDate}` : 'World News'}
+          </h2>
           {newCount > 0 ? (
             <span className="rounded-full bg-cyber-red px-1.5 text-[0.75rem] font-bold text-white">+{newCount}</span>
           ) : null}
@@ -79,6 +85,27 @@ export function NewsSidebar() {
         </div>
       </header>
 
+      <div className="flex items-center gap-2 border-t border-edge px-3 py-1.5 text-[0.8125rem] text-secondary">
+        <span className="uppercase tracking-wide text-secondary/70">{historicalDate ? 'Time machine' : 'Live'}</span>
+        <input
+          type="date"
+          value={historicalDate ?? ''}
+          max={TODAY}
+          onChange={(e) => setHistoricalDate(e.target.value || null)}
+          aria-label="View headlines from a specific date"
+          className="border border-edge bg-surface-2/60 px-1.5 py-0.5 text-primary"
+        />
+        {historicalDate ? (
+          <button
+            type="button"
+            onClick={() => setHistoricalDate(null)}
+            className="text-accent transition-colors hover:underline"
+          >
+            ↺ Back to live
+          </button>
+        ) : null}
+      </div>
+
       <div className="flex flex-1 overflow-hidden border-t border-edge">
         <NewsFilters />
 
@@ -90,13 +117,23 @@ export function NewsSidebar() {
             ? Array.from({ length: 8 }, (_, i) => <NewsItemSkeleton key={i} />)
             : articles.map((article) => <NewsItem key={article.id} article={article} />)}
           {!loading && !error && articles.length === 0 ? (
-            <p className="px-3 py-4 text-[0.875rem] text-secondary">No headlines in this category.</p>
+            <p className="px-3 py-4 text-[0.875rem] text-secondary">
+              {historicalDate
+                ? `No archived headlines found for ${historicalDate}.`
+                : 'No headlines in this category.'}
+            </p>
           ) : null}
         </div>
       </div>
 
       <footer className="border-t border-edge px-3 py-1.5 text-[0.8125rem] text-secondary">
-        Auto-refresh 60s · Press <kbd className="text-accent">N</kbd> to toggle
+        {historicalDate ? (
+          'Historical headlines · GDELT Project'
+        ) : (
+          <>
+            Auto-refresh 60s · Press <kbd className="text-accent">N</kbd> to toggle
+          </>
+        )}
       </footer>
     </aside>
   );

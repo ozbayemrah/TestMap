@@ -138,6 +138,65 @@ async function fetchAllNews() {
   return { articles: mergeAndDeduplicate(batches).slice(0, MAX_ARTICLES), sources: okSources };
 }
 
+/* ------------------------- Historical (GDELT) ------------------------- */
+
+// Free, keyless global news/events archive: https://www.gdeltproject.org
+const GDELT_DOC_API = 'https://api.gdeltproject.org/api/v2/doc/doc';
+const HISTORICAL_CACHE_TTL_MS = 3_600_000; // past dates never change; just avoid hammering GDELT
+const historicalCache = new Map();
+
+function gdeltDateParam(dateStr, endOfDay) {
+  return `${dateStr.replace(/-/g, '')}${endOfDay ? '235959' : '000000'}`;
+}
+
+/** GDELT's `seendate` looks like "20210117T143000Z". */
+function gdeltSeenDateToIso(seendate, fallbackDate) {
+  const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/.exec(String(seendate || ''));
+  if (!m) return `${fallbackDate}T12:00:00.000Z`;
+  const [, y, mo, d, h, mi, s] = m;
+  return `${y}-${mo}-${d}T${h}:${mi}:${s}Z`;
+}
+
+async function fetchHistoricalNews(dateStr) {
+  const { data } = await axios.get(GDELT_DOC_API, {
+    params: {
+      // GDELT requires a non-empty query; this operator-only form matches
+      // any English-language article, giving a broad daily sample.
+      query: 'sourcelang:eng',
+      mode: 'artlist',
+      startdatetime: gdeltDateParam(dateStr, false),
+      enddatetime: gdeltDateParam(dateStr, true),
+      format: 'json',
+      maxrecords: 75,
+      sort: 'hybridrel',
+    },
+    timeout: 10_000,
+    headers: { 'User-Agent': 'SPEN-Dashboard/2.0 (+https://github.com/ozbayemrah/SPEN-Satellite-Network)' },
+  });
+  // GDELT returns plain-text (not JSON) for rate-limit/error conditions —
+  // treat that as a real failure instead of silently reporting zero results.
+  if (typeof data === 'string') {
+    throw new Error(`GDELT returned a non-JSON response: ${data.slice(0, 200)}`);
+  }
+  const rows = Array.isArray(data && data.articles) ? data.articles : [];
+  return rows.map((a, i) => ({
+    id: `gdelt-${dateStr}-${i}`,
+    title: a.title || 'Untitled',
+    source: a.domain || 'GDELT',
+    publishedAt: gdeltSeenDateToIso(a.seendate, dateStr),
+    url: a.url || '#',
+    category: categorize(a.title),
+  }));
+}
+
+async function getHistoricalArticles(dateStr) {
+  const cached = historicalCache.get(dateStr);
+  if (cached && Date.now() - cached.fetchedAt < HISTORICAL_CACHE_TTL_MS) return cached.articles;
+  const articles = await fetchHistoricalNews(dateStr);
+  historicalCache.set(dateStr, { articles, fetchedAt: Date.now() });
+  return articles;
+}
+
 /* --------------------------- Simulated last resort --------------------------- */
 
 const MOCK_HEADLINES = [
@@ -165,10 +224,30 @@ function simulatedArticles() {
 
 /* --------------------------------- Route --------------------------------- */
 
-// GET /api/news?category=all&limit=20
+// GET /api/news?category=all&limit=20&date=2021-01-17
 router.get('/', async (req, res) => {
   const limit = Math.min(MAX_ARTICLES, Math.max(1, parseInt(req.query.limit, 10) || 20));
   const category = String(req.query.category || 'all');
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? req.query.date : null;
+
+  if (date) {
+    try {
+      const articles = await getHistoricalArticles(date);
+      const filtered = category === 'all' ? articles : articles.filter((a) => a.category === category);
+      res.json({
+        status: 'ok',
+        articles: filtered.slice(0, limit),
+        total: filtered.length,
+        source: 'GDELT',
+        date,
+        timestamp: new Date().toISOString(),
+      });
+    } catch (err) {
+      console.error('[news] GDELT historical fetch failed:', err.message);
+      res.status(502).json({ status: 'error', error: 'Historical news source (GDELT) unreachable.', date });
+    }
+    return;
+  }
 
   try {
     if (Date.now() - cache.fetchedAt > CACHE_TTL_MS) {
