@@ -25,7 +25,7 @@ export function ThemeToggle() {
             onClick={() => setTheme(option.id)}
             aria-pressed={active}
             title={`${option.label} theme`}
-            className={`flex items-center gap-[12px] px-[24px] py-[12px] text-[30px] uppercase tracking-widest transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-sm uppercase tracking-widest transition-colors ${
               active
                 ? 'bg-accent text-accent-contrast'
                 : 'text-secondary hover:text-accent'

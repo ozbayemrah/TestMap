@@ -14,10 +14,10 @@ export function StatusBar() {
   ];
 
   return (
-    <footer className="panel relative z-40 flex h-[138px] shrink-0 items-center gap-[85px] overflow-x-auto border-x-0 border-b-0 px-[68px] text-[28px]">
+    <footer className="panel relative z-40 flex h-11 shrink-0 items-center gap-6 overflow-x-auto border-x-0 border-b-0 px-6 text-xs">
       {items.map((item) => (
-        <span key={item.label} className="flex shrink-0 items-center gap-[26px] text-secondary/70">
-          <span aria-hidden className="text-[26px]">{item.icon}</span>
+        <span key={item.label} className="flex shrink-0 items-center gap-2 text-secondary/70">
+          <span aria-hidden className="text-sm">{item.icon}</span>
           <span className="uppercase tracking-wide">{item.label} :: ::</span>
           <span className={item.accent ? 'font-bold text-accent' : 'font-bold text-primary'}>{item.value}</span>
         </span>

@@ -14,9 +14,9 @@ const CATEGORIES: Array<{ id: NewsCategory; label: string }> = [
 ];
 
 const ROW_CLASS =
-  'flex items-center gap-[12px] px-[16px] py-[12px] text-left text-[24px] uppercase tracking-wider transition-colors';
-const BOX_CLASS = 'flex h-[24px] w-[24px] shrink-0 items-center justify-center border';
-const DOT_CLASS = 'h-[12px] w-[12px] bg-accent';
+  'flex items-center gap-1.5 px-3 py-1.5 text-left text-xs uppercase tracking-wider transition-colors';
+const BOX_CLASS = 'flex h-4 w-4 shrink-0 items-center justify-center border';
+const DOT_CLASS = 'h-2.5 w-2.5 bg-accent';
 
 /** Source + category filter checklist — a left-hand column next to the article list. */
 export function NewsFilters() {
@@ -27,7 +27,7 @@ export function NewsFilters() {
   const setCategory = useNewsStore((s) => s.setCategory);
 
   return (
-    <div className="scroll-thin flex w-[240px] shrink-0 flex-col overflow-y-auto border-r border-edge py-1">
+    <div className="scroll-thin flex w-36 shrink-0 flex-col overflow-y-auto border-r border-edge py-1">
       <div role="group" aria-label="News sources">
         {sources.map((sourceName) => {
           const checked = !disabledSources.has(sourceName);

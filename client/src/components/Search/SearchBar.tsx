@@ -67,11 +67,11 @@ export function SearchBar() {
   return (
     <div ref={containerRef} className="relative min-w-0 flex-1">
       <div
-        className={`flex h-[78px] items-center gap-[24px] border border-edge bg-surface-2/60 px-[24px] transition-colors ${
+        className={`flex h-9 items-center gap-2.5 border border-edge bg-surface-2/60 px-3 transition-colors ${
           focused ? 'border-accent' : ''
         }`}
       >
-        <span aria-hidden className="shrink-0 text-[33px] text-accent">
+        <span aria-hidden className="shrink-0 text-base text-accent">
           ⌕
         </span>
         <input
@@ -86,9 +86,9 @@ export function SearchBar() {
           role="combobox"
           aria-expanded={showResults}
           aria-controls="search-results"
-          className="min-w-0 flex-1 bg-transparent text-[33px] uppercase tracking-wider text-primary placeholder:normal-case placeholder:tracking-normal placeholder:text-secondary/70 focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent text-sm uppercase tracking-wider text-primary placeholder:normal-case placeholder:tracking-normal placeholder:text-secondary/70 focus:outline-none"
         />
-        {loading ? <Spinner size={33} /> : null}
+        {loading ? <Spinner size={16} /> : null}
         {query ? (
           <button
             type="button"
@@ -97,12 +97,12 @@ export function SearchBar() {
               inputRef.current?.focus();
             }}
             aria-label="Clear search"
-            className="shrink-0 text-[33px] text-secondary transition-colors hover:text-accent"
+            className="shrink-0 text-base text-secondary transition-colors hover:text-accent"
           >
             ✕
           </button>
         ) : (
-          <kbd className="shrink-0 border border-edge px-[3px] text-[27px] text-secondary/80">CTRL+K</kbd>
+          <kbd className="shrink-0 border border-edge px-1 text-[0.6875rem] text-secondary/80">CTRL+K</kbd>
         )}
       </div>
 

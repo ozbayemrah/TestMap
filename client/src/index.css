@@ -6,10 +6,7 @@
 @tailwind utilities;
 
 html {
-  /* Scales all rem-based spacing/typography with viewport width so the HUD
-     stays legible on large/high-res displays instead of pinning to a fixed
-     px baseline tuned for one screen size. */
-  font-size: clamp(26px, 1.1vw + 22px, 34px);
+  font-size: 16px;
 }
 
 html,

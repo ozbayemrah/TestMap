@@ -48,7 +48,7 @@ export function PanelToggleBar() {
           onClick={item.onClick}
           aria-pressed={item.active}
           title={`Toggle ${item.label.toLowerCase()} panel`}
-          className={`px-[24px] py-[12px] text-[30px] uppercase tracking-widest transition-colors ${
+          className={`px-3 py-1.5 text-sm uppercase tracking-widest transition-colors ${
             item.active ? 'bg-accent text-accent-contrast' : 'text-secondary hover:text-accent'
           }`}
         >

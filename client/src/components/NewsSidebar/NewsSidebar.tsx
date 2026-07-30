@@ -30,7 +30,7 @@ export function NewsSidebar() {
         }}
         aria-label="Open news feed"
         className={`glass-card cyber-card absolute z-30 flex items-center gap-1.5 px-3 py-2 text-xs text-secondary transition-colors hover:text-accent ${
-          assistantOpen ? 'right-[360px] top-16 max-lg:hidden' : 'right-3 top-16'
+          assistantOpen ? 'right-[28.5rem] top-16 max-lg:hidden' : 'right-3 top-16'
         }`}
       >
         ▼ NEWS
@@ -63,9 +63,9 @@ export function NewsSidebar() {
               void refresh();
             }}
             aria-label="Refresh news"
-            className="flex h-[140px] w-[140px] shrink-0 flex-col items-center justify-center gap-1 border border-accent-contrast/40 text-accent-contrast/70 transition-colors hover:border-accent-contrast hover:text-accent-contrast"
+            className="flex h-9 w-9 shrink-0 flex-col items-center justify-center gap-0.5 border border-accent-contrast/40 text-accent-contrast/70 transition-colors hover:border-accent-contrast hover:text-accent-contrast"
           >
-            <span className="text-3xl leading-none">↻</span>
+            <span className="text-base leading-none">↻</span>
             <span className="text-[0.8125rem] leading-none">{lastUpdated ? timeAgo(lastUpdated) : '—'}</span>
           </button>
           <button
