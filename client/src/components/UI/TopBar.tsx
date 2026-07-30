@@ -17,7 +17,7 @@ export function TopBar() {
   return (
     <header className="panel relative z-40 mt-[40px] flex h-[120px] max-h-[120px] shrink-0 items-center gap-[36px] border-x-0 border-t-0 px-[36px]">
       <div className="flex shrink-0 items-center gap-[24px] overflow-hidden">
-        <h1 className="brand-glow font-brand shrink-0 text-[39px] font-bold tracking-[0.18em] text-primary">
+        <h1 className="font-brand shrink-0 text-[39px] font-bold tracking-[0.18em] text-primary">
           <span className="text-accent">SPEN</span>
         </h1>
         <p className="hidden truncate text-[27px] uppercase tracking-[0.2em] text-secondary sm:block">

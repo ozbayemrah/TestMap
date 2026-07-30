@@ -51,7 +51,7 @@ export function AIAssistant() {
         type="button"
         onClick={openAssistant}
         aria-label="Open AI assistant"
-        className="glass-solid glow-border group absolute bottom-24 right-3 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-accent/60 text-2xl shadow-glow transition-transform hover:scale-105 max-lg:bottom-28"
+        className="glass-solid glow-border group absolute bottom-10 right-3 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-accent/60 text-2xl shadow-glow transition-transform hover:scale-105 max-lg:bottom-14"
       >
         <span className="animate-pulse-dot">💬</span>
         <span
@@ -67,7 +67,7 @@ export function AIAssistant() {
   return (
     <section
       aria-label="AI assistant"
-      className="glass-solid glow-border glow-active absolute bottom-24 right-3 top-16 z-40 flex w-[clamp(21.25rem,22vw,27.5rem)] flex-col overflow-hidden rounded-2xl shadow-lift max-lg:inset-x-3 max-lg:bottom-28 max-lg:w-auto"
+      className="glass-solid glow-border glow-active absolute bottom-10 right-3 top-16 z-40 flex w-[clamp(21.25rem,22vw,27.5rem)] flex-col overflow-hidden rounded-2xl shadow-lift max-lg:inset-x-3 max-lg:bottom-14 max-lg:w-auto"
     >
       <header className="tac-header-bar flex items-center justify-between px-3 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
