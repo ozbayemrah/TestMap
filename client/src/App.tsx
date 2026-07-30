@@ -1,6 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AIAssistant } from './components/AIAssistant/AIAssistant';
-import { LayerControls } from './components/LayerControls/LayerControls';
 import { MapView } from './components/MapView/MapView';
 import { NewsSidebar } from './components/NewsSidebar/NewsSidebar';
 import { StatusBar } from './components/UI/StatusBar';
@@ -53,7 +52,6 @@ function Shell() {
       <TopBar />
       <main className="relative flex-1 overflow-hidden">
         <MapView />
-        <LayerControls />
         <NewsSidebar />
         <AIAssistant />
       </main>

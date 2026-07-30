@@ -89,7 +89,7 @@ export function FeatureInfoCard({ feature, onClose }: FeatureInfoCardProps) {
         // Accent ring + depth, without the animated gradient washing out the text.
         boxShadow: `0 0 18px ${accent}22, var(--glass-shadow)`,
       }}
-      className="glass-solid absolute z-50 w-[280px] animate-pop-in overflow-hidden border"
+      className="glass-solid absolute z-50 min-w-[440px] animate-pop-in overflow-hidden border"
     >
       <header className="flex items-start gap-2 px-4 pb-2 pt-3.5">
         <span

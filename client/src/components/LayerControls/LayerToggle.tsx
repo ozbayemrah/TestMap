@@ -47,7 +47,7 @@ export function LayerToggle({ layer }: LayerToggleProps) {
       </button>
 
       {hovered ? (
-        <div className="panel absolute left-full top-0 z-50 ml-2 w-[280px] px-3 py-2">
+        <div className="panel absolute left-full top-0 z-50 ml-2 min-w-[440px] px-3 py-2">
           <p className="panel-title text-[0.875rem] text-primary">{layer.name}</p>
           <p className="mt-1 text-[0.8125rem] leading-relaxed text-secondary">{layer.description}</p>
           {visible && featureCount > 0 ? (

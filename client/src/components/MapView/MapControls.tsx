@@ -6,7 +6,7 @@ const BUTTON_CLASS =
   'flex h-9 w-9 items-center justify-center border border-edge bg-card/90 text-sm text-secondary ' +
   'transition-colors hover:border-accent hover:text-accent';
 
-/** 2D/3D toggle, zoom and reset controls — bottom-left Cesium overlay. */
+/** 2D/3D toggle, zoom and reset controls — rendered inside the bottom-left control stack. */
 export function MapControls() {
   const runtime = useMapRuntime();
   const mode = useMapStore((s) => s.view.mode);
@@ -19,7 +19,7 @@ export function MapControls() {
   };
 
   return (
-    <div className="absolute bottom-10 left-3 z-40 flex items-center gap-2">
+    <div className="flex items-center gap-2">
       <div className="flex overflow-hidden border border-edge shadow-panel" role="group" aria-label="Scene mode">
         {(['2D', '3D'] as const).map((m) => (
           <button

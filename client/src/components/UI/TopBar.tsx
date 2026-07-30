@@ -30,9 +30,6 @@ export function TopBar() {
       </div>
 
       <div className="flex shrink-0 items-center gap-[24px] border-l border-edge pl-[36px] text-[30px] text-secondary">
-        <span className="hidden italic tracking-wide text-secondary/80 xl:inline">
-          “Securing Tomorrow’s World, Today”
-        </span>
         <span className="hidden items-center gap-[18px] md:flex">
           <span className="h-[18px] w-[18px] shrink-0 animate-pulse-dot bg-cyber-green" />
           OPERATIONAL

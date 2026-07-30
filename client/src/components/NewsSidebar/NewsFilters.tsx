@@ -13,13 +13,17 @@ const FILTERS: Array<{ id: NewsCategory; label: string }> = [
   { id: 'cyber', label: '📡 Cyber' },
 ];
 
-/** Category filter pills above the news list. */
+/** Category filter checklist — a narrow left-hand column next to the article list. */
 export function NewsFilters() {
   const category = useNewsStore((s) => s.category);
   const setCategory = useNewsStore((s) => s.setCategory);
 
   return (
-    <div className="flex flex-wrap gap-1 px-3 py-2" role="tablist" aria-label="News categories">
+    <div
+      role="tablist"
+      aria-label="News categories"
+      className="scroll-thin flex w-[150px] shrink-0 flex-col overflow-y-auto border-r border-edge py-1"
+    >
       {FILTERS.map((filter) => {
         const active = category === filter.id;
         return (
@@ -29,13 +33,18 @@ export function NewsFilters() {
             role="tab"
             aria-selected={active}
             onClick={() => setCategory(filter.id)}
-            className={`rounded-full border px-2 py-0.5 text-[0.8125rem] uppercase tracking-wider transition-all duration-200 ${
-              active
-                ? 'border-accent bg-accent/15 text-accent shadow-glow'
-                : 'border-edge text-secondary hover:-translate-y-0.5 hover:border-accent/50 hover:text-primary'
+            className={`flex items-center gap-[6px] px-[8px] py-[6px] text-left text-[12px] uppercase tracking-wider transition-colors ${
+              active ? 'text-primary' : 'text-secondary hover:text-primary'
             }`}
           >
-            {filter.label}
+            <span
+              className={`flex h-[12px] w-[12px] shrink-0 items-center justify-center border ${
+                active ? 'border-accent bg-accent/20' : 'border-edge'
+              }`}
+            >
+              {active ? <span className="h-[6px] w-[6px] bg-accent" /> : null}
+            </span>
+            <span className="truncate">{filter.label}</span>
           </button>
         );
       })}

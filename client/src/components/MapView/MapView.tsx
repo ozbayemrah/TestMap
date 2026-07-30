@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { LayerControls } from '../LayerControls/LayerControls';
 import { useLiveData } from '../../hooks/useLiveData';
 import { useMapEvents } from '../../hooks/useMapEvents';
 import { useMapLayers } from '../../hooks/useMapLayers';
@@ -59,8 +60,13 @@ export function MapView() {
       ) : null}
       <Tooltip data={tooltip} />
       {selected ? <FeatureInfoCard feature={selected} onClose={clearSelection} /> : null}
-      <MapControls />
-      <MapLegend />
+      <div className="absolute bottom-10 left-3 z-40 flex flex-col items-start gap-2">
+        <LayerControls />
+        <div className="flex items-end gap-2">
+          <MapControls />
+          <MapLegend />
+        </div>
+      </div>
     </div>
   );
 }

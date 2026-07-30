@@ -16,9 +16,9 @@ export function LayerControls() {
         type="button"
         onClick={() => setLayerPanelOpen(true)}
         aria-label="Open layer controls"
-        className="panel absolute left-3 top-16 z-30 px-3 py-2 text-xs text-secondary transition-colors hover:text-accent"
+        className="flex h-9 items-center gap-1.5 border border-edge bg-card/90 px-3 text-sm text-secondary shadow-panel transition-colors hover:border-accent hover:text-accent"
       >
-        ▼ LAYERS <span className="text-accent">{activeCount}</span>
+        ▲ LAYERS <span className="text-accent">{activeCount}</span>
       </button>
     );
   }
@@ -26,8 +26,8 @@ export function LayerControls() {
   return (
     <aside
       aria-label="Layer controls"
-      className="panel absolute left-3 top-16 z-30 flex max-h-[calc(100%-10rem)] w-[clamp(17.5rem,18vw,22.5rem)] flex-col
-                 max-lg:inset-x-3 max-lg:w-auto"
+      className="panel z-30 flex max-h-[50vh] w-[clamp(17.5rem,18vw,22.5rem)] flex-col
+                 max-lg:w-auto"
     >
       <header className="tac-header-bar flex items-center justify-between px-3 py-2.5">
         <div className="flex items-center gap-2">
@@ -50,7 +50,7 @@ export function LayerControls() {
             aria-label="Collapse layer panel"
             className="px-1.5 text-accent-contrast/70 transition-colors hover:text-accent-contrast"
           >
-            ▲
+            ▼
           </button>
         </div>
       </header>

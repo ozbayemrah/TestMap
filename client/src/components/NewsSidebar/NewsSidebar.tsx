@@ -51,7 +51,7 @@ export function NewsSidebar() {
       <header className="tac-header-bar flex items-center justify-between px-3 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-cyber-red" aria-hidden />
-          <h2 className="panel-title text-sm text-accent-contrast">Live News</h2>
+          <h2 className="panel-title text-sm text-accent-contrast">World News</h2>
           {newCount > 0 ? (
             <span className="rounded-full bg-cyber-red px-1.5 text-[0.75rem] font-bold text-white">+{newCount}</span>
           ) : null}
@@ -82,18 +82,20 @@ export function NewsSidebar() {
         </div>
       </header>
 
-      <NewsFilters />
+      <div className="flex flex-1 overflow-hidden border-t border-edge">
+        <NewsFilters />
 
-      <div className="scroll-thin flex-1 overflow-y-auto border-t border-edge" onScroll={clearNewCount}>
-        {error ? (
-          <p className="px-3 py-4 text-[0.875rem] leading-relaxed text-sev-high">{error}</p>
-        ) : null}
-        {loading && articles.length === 0
-          ? Array.from({ length: 8 }, (_, i) => <NewsItemSkeleton key={i} />)
-          : articles.map((article) => <NewsItem key={article.id} article={article} />)}
-        {!loading && !error && articles.length === 0 ? (
-          <p className="px-3 py-4 text-[0.875rem] text-secondary">No headlines in this category.</p>
-        ) : null}
+        <div className="scroll-thin flex-1 overflow-y-auto" onScroll={clearNewCount}>
+          {error ? (
+            <p className="px-3 py-4 text-[0.875rem] leading-relaxed text-sev-high">{error}</p>
+          ) : null}
+          {loading && articles.length === 0
+            ? Array.from({ length: 8 }, (_, i) => <NewsItemSkeleton key={i} />)
+            : articles.map((article) => <NewsItem key={article.id} article={article} />)}
+          {!loading && !error && articles.length === 0 ? (
+            <p className="px-3 py-4 text-[0.875rem] text-secondary">No headlines in this category.</p>
+          ) : null}
+        </div>
       </div>
 
       <footer className="border-t border-edge px-3 py-1.5 text-[0.8125rem] text-secondary">

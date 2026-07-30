@@ -3,14 +3,14 @@ import { LAYERS } from '../../data/layerConfig';
 import { useMapStore } from '../../store/mapStore';
 import { SEVERITY_COLORS } from '../../utils/constants';
 
-/** Color-coded legend of the currently visible layers — bottom-right overlay. */
+/** Color-coded legend of the currently visible layers — sits in the bottom-left control stack. */
 export function MapLegend() {
   const layers = useMapStore((s) => s.layers);
   const [open, setOpen] = useState(false);
   const visible = LAYERS.filter((l) => layers[l.id].visible);
 
   return (
-    <div className="absolute bottom-10 right-3 z-40 w-52 max-sm:bottom-24">
+    <div className="relative w-52">
       <button
         type="button"
         onClick={() => setOpen(!open)}

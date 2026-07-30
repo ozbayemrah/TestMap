@@ -3,6 +3,7 @@
   "private": true,
   "version": "2.0.0",
   "description": "SPEN Global Intelligence Dashboard — backend server (news aggregation + live data).",
+  "author": "Emrah Özbay",
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",

@@ -196,7 +196,7 @@ Static GeoJSON lives in `client/src/data/static/*`; live layers are driven by
 ## Project Structure
 
 ```
-world-monitor/
+spen/
 ├── client/          React 18 + TypeScript + Vite + CesiumJS + Zustand
 │   └── src/
 │       ├── components/   MapView, LayerControls, NewsSidebar, AIAssistant, UI
@@ -239,6 +239,10 @@ world-monitor/
 | OpenSky always simulated | Anonymous OpenSky is heavily rate-limited — expected; the sim is a drop-in |
 | Port 5000 in use | Set `PORT` in `server/.env` and `VITE_API_BASE` in `client/.env` |
 | Slow on laptops | Disable point-dense layers; lower `--glass-blur` in `glass.css` |
+
+## Author
+
+Created by [Emrah Özbay](https://github.com/ozbayemrah).
 
 ## License
 

@@ -12,7 +12,7 @@ export function Tooltip({ data }: TooltipProps) {
 
   return (
     <div
-      className="panel pointer-events-none absolute z-40 w-[280px] px-3 py-2"
+      className="panel pointer-events-none absolute z-40 min-w-[440px] px-3 py-2"
       style={{ left: data.x + 14, top: data.y + 14 }}
       role="tooltip"
     >
