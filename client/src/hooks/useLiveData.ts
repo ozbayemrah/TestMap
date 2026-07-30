@@ -126,6 +126,11 @@ export function useLiveData(): void {
   // tears down the old interval and fetches the new catalog immediately.
   useEffect(() => {
     if (!runtime) return undefined;
+    if (satelliteMode === 'none') {
+      setStats({ satellites: 0 });
+      setLayerFeatureCount('orbitalSurveillance', runtime.renderer.updateMoving(LAYER_MAP.orbitalSurveillance, [], SATELLITES_REFRESH_MS));
+      return undefined;
+    }
     let cancelled = false;
     const tick = async () => {
       try {

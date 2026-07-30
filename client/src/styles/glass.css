@@ -34,29 +34,36 @@
 }
 
 /* ---- Core glass surface (shared by .panel and .glass-card) ----
-   The 8 background-image layers below draw tactical corner brackets
-   (no extra DOM needed) in the theme's dashed-border colour. ---- */
+   The 12 background-image layers below draw tactical corner brackets
+   (no extra DOM needed): a bright dot at each true corner, plus a short
+   bar set back with a gap — the SILENTPEN reference's bracket idiom. ---- */
 .panel,
 .glass-card {
   background-color: var(--glass-tint);
   background-repeat: no-repeat;
   background-image:
-    linear-gradient(var(--glass-border), var(--glass-border)),
-    linear-gradient(var(--glass-border), var(--glass-border)),
-    linear-gradient(var(--glass-border), var(--glass-border)),
-    linear-gradient(var(--glass-border), var(--glass-border)),
-    linear-gradient(var(--glass-border), var(--glass-border)),
-    linear-gradient(var(--glass-border), var(--glass-border)),
-    linear-gradient(var(--glass-border), var(--glass-border)),
-    linear-gradient(var(--glass-border), var(--glass-border));
+    linear-gradient(var(--corner-accent), var(--corner-accent)),
+    linear-gradient(var(--corner-accent), var(--corner-accent)),
+    linear-gradient(var(--corner-accent), var(--corner-accent)),
+    linear-gradient(var(--corner-accent), var(--corner-accent)),
+    linear-gradient(var(--corner-accent), var(--corner-accent)),
+    linear-gradient(var(--corner-accent), var(--corner-accent)),
+    linear-gradient(var(--corner-accent), var(--corner-accent)),
+    linear-gradient(var(--corner-accent), var(--corner-accent)),
+    linear-gradient(var(--corner-accent), var(--corner-accent)),
+    linear-gradient(var(--corner-accent), var(--corner-accent)),
+    linear-gradient(var(--corner-accent), var(--corner-accent)),
+    linear-gradient(var(--corner-accent), var(--corner-accent));
   background-size:
-    20px 4px, 4px 20px, 20px 4px, 4px 20px,
-    20px 4px, 4px 20px, 20px 4px, 4px 20px;
+    3px 3px, 3px 3px, 3px 3px, 3px 3px,
+    14px 3px, 3px 14px, 14px 3px, 3px 14px,
+    14px 3px, 3px 14px, 14px 3px, 3px 14px;
   background-position:
-    left 6px top 6px, left 6px top 6px,
-    right 6px top 6px, right 6px top 6px,
-    left 6px bottom 6px, left 6px bottom 6px,
-    right 6px bottom 6px, right 6px bottom 6px;
+    left 0 top 0, right 0 top 0, left 0 bottom 0, right 0 bottom 0,
+    left 8px top 0, left 0 top 8px,
+    right 8px top 0, right 0 top 8px,
+    left 8px bottom 0, left 0 bottom 8px,
+    right 8px bottom 0, right 0 bottom 8px;
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
   border: 1px dashed var(--glass-border);

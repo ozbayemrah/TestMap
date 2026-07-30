@@ -5,6 +5,7 @@ const MODES: Array<{ id: SatelliteMode; label: string }> = [
   { id: 'satellites', label: 'SATS' },
   { id: 'debris', label: 'DEBRIS' },
   { id: 'all', label: 'ALL' },
+  { id: 'none', label: 'NONE' },
 ];
 
 /** Switches the orbital surveillance layer between live satellites, tracked debris, or both. */
