@@ -3,9 +3,9 @@ import react from '@vitejs/plugin-react';
 import cesium from 'vite-plugin-cesium';
 
 export default defineConfig(({ command }) => ({
-  // Served from https://ozbayemrah.github.io/TestMap/ on GitHub Pages;
+  // Served from https://ozbayemrah.github.io/SPEN-Satellite-Network/ on GitHub Pages;
   // stays "/" for local dev so the Vite dev server proxy keeps working.
-  base: command === 'build' ? '/TestMap/' : '/',
+  base: command === 'build' ? '/SPEN-Satellite-Network/' : '/',
   plugins: [react(), cesium()],
   server: {
     port: 5173,

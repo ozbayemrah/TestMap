@@ -26,7 +26,7 @@ export function StatusBar() {
         SPEN // UNCLASSIFIED · TRAINING DATA
       </span>
       <a
-        href="https://github.com/ozbayemrah/TestMap"
+        href="https://github.com/ozbayemrah/SPEN-Satellite-Network"
         target="_blank"
         rel="noreferrer"
         className="shrink-0 text-secondary/70 underline-offset-4 transition-colors hover:text-accent hover:underline"
