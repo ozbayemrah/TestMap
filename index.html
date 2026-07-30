@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELA NETWORK — Constellation Operations Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#090c11;
+    --bg-panel:#0e131b;
+    --bg-panel-raised:#131a24;
+    --line:#1c2530;
+    --line-bright:#2a3542;
+    --amber:#ffb000;
+    --amber-dim:#8a6220;
+    --amber-glow: rgba(255,176,0,0.25);
+    --cyan:#4ce0d2;
+    --cyan-dim:#2a6b66;
+    --text:#d7dee7;
+    --text-dim:#66707d;
+    --text-faint:#3d4552;
+    --green:#3ecf6e;
+    --red:#ff5c5c;
+    --yellow:#ffd666;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:var(--bg-void);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    overflow:hidden;
+  }
+  ::selection{ background:var(--amber); color:#0a0a0a; }
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-track{ background:var(--bg-panel); }
+  ::-webkit-scrollbar-thumb{ background:var(--line-bright); border-radius:4px; }
+  ::-webkit-scrollbar-thumb:hover{ background:var(--text-faint); }
+
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  .label{
+    font-family:'Space Mono', monospace;
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    font-size:11px;
+    color:var(--text-dim);
+  }
+
+  a, button{ font-family:inherit; }
+  button{ cursor:pointer; }
+  *:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
+
+  #app{
+    display:grid;
+    grid-template-rows:auto 1fr auto;
+    height:100vh;
+    width:100vw;
+  }
+
+  /* ---------- TOP BAR ---------- */
+  #topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 20px;
+    background:var(--bg-panel);
+    border-bottom:1px solid var(--line);
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-mark{
+    width:34px; height:34px;
+    border:1.5px solid var(--amber);
+    border-radius:50%;
+    position:relative;
+    flex-shrink:0;
+  }
+  .brand-mark::before, .brand-mark::after{
+    content:''; position:absolute; background:var(--amber);
+  }
+  .brand-mark::before{ width:2px; height:16px; top:9px; left:16px; transform:rotate(45deg); }
+  .brand-mark::after{ width:2px; height:16px; top:9px; left:16px; transform:rotate(-45deg); }
+  .brand-text h1{
+    font-family:'Space Mono', monospace;
+    font-size:16px;
+    letter-spacing:0.14em;
+    margin:0;
+    color:var(--text);
+    font-weight:700;
+  }
+  .brand-text .sub{
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    color:var(--amber);
+    margin-top:2px;
+  }
+
+  .stat-strip{ display:flex; gap:22px; align-items:center; flex-wrap:wrap; }
+  .stat{ text-align:right; }
+  .stat .n{ font-family:'JetBrains Mono', monospace; font-size:18px; font-weight:700; line-height:1; }
+  .stat .l{ font-family:'Space Mono', monospace; font-size:9px; letter-spacing:0.1em; color:var(--text-dim); text-transform:uppercase; margin-top:3px;}
+  .stat.nominal .n{ color:var(--green); }
+  .stat.degraded .n{ color:var(--yellow); }
+  .stat.fault .n{ color:var(--red); }
+
+  .clock-block{ text-align:right; }
+  .clock-block .time{ font-family:'JetBrains Mono', monospace; font-size:18px; color:var(--cyan); font-weight:700; }
+  .clock-block .date{ font-family:'Space Mono', monospace; font-size:9px; letter-spacing:0.1em; color:var(--text-dim); margin-top:3px; }
+
+  /* ---------- MAIN GRID ---------- */
+  #main{
+    display:grid;
+    grid-template-columns:280px 1fr 300px;
+    min-height:0;
+  }
+
+  /* ---------- SIDEBAR (fleet list) ---------- */
+  #sidebar{
+    background:var(--bg-panel);
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+  .sidebar-head{ padding:14px 16px 10px; border-bottom:1px solid var(--line); }
+  #search{
+    width:100%;
+    background:var(--bg-panel-raised);
+    border:1px solid var(--line-bright);
+    color:var(--text);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    padding:8px 10px;
+    border-radius:2px;
+    margin-top:8px;
+  }
+  #search::placeholder{ color:var(--text-faint); }
+  .filter-row{ display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .filter-chip{
+    background:transparent;
+    border:1px solid var(--line-bright);
+    color:var(--text-dim);
+    font-family:'Space Mono', monospace;
+    font-size:9px;
+    letter-spacing:0.08em;
+    padding:4px 8px;
+    border-radius:10px;
+    text-transform:uppercase;
+  }
+  .filter-chip.active{ border-color:var(--amber); color:var(--amber); background:rgba(255,176,0,0.08); }
+
+  #fleet-list{ overflow-y:auto; flex:1; min-height:0; }
+  .sat-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 16px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    background:transparent;
+    width:100%;
+    text-align:left;
+    border-left:2px solid transparent;
+  }
+  .sat-row:hover{ background:var(--bg-panel-raised); }
+  .sat-row.selected{ background:rgba(255,176,0,0.06); border-left:2px solid var(--amber); }
+  .dot{ width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .dot.NOMINAL{ background:var(--green); box-shadow:0 0 5px var(--green); }
+  .dot.DEGRADED{ background:var(--yellow); box-shadow:0 0 5px var(--yellow); }
+  .dot.SAFE{ background:var(--red); box-shadow:0 0 5px var(--red); }
+  .dot.LOS{ background:var(--text-faint); }
+  .sat-row .id{ font-family:'JetBrains Mono', monospace; font-size:12px; }
+  .sat-row .orbit-badge{
+    margin-left:auto;
+    font-family:'Space Mono', monospace;
+    font-size:9px;
+    color:var(--text-faint);
+    letter-spacing:0.05em;
+  }
+
+  /* ---------- MAP ---------- */
+  #map-wrap{
+    position:relative;
+    background:
+      radial-gradient(ellipse at 50% 40%, #0d1420 0%, var(--bg-void) 70%);
+    overflow:hidden;
+    min-height:0;
+  }
+  #map-wrap svg{ width:100%; height:100%; display:block; }
+  .graticule{ fill:none; stroke:var(--line); stroke-width:0.5; }
+  .land{ fill:#141d29; stroke:#233042; stroke-width:0.4; }
+  .sphere-outline{ fill:none; stroke:var(--line-bright); stroke-width:1; }
+
+  .sweep{
+    position:absolute; top:0; bottom:0; width:120px;
+    background:linear-gradient(90deg, transparent, var(--amber-glow) 50%, transparent);
+    pointer-events:none;
+    mix-blend-mode:screen;
+    opacity:0.5;
+  }
+
+  .trail{ fill:none; stroke:var(--cyan); stroke-width:1; opacity:0.28; }
+  .trail.selected-trail{ stroke:var(--amber); opacity:0.9; stroke-width:1.3; }
+
+  .sat-marker{ cursor:pointer; }
+  .sat-marker circle.core{ fill:var(--cyan); }
+  .sat-marker.NOMINAL circle.core{ fill:var(--cyan); }
+  .sat-marker.DEGRADED circle.core{ fill:var(--yellow); }
+  .sat-marker.SAFE circle.core{ fill:var(--red); }
+  .sat-marker.LOS circle.core{ fill:var(--text-faint); }
+  .sat-marker.is-selected circle.core{ fill:var(--amber); }
+  .sat-marker .ring{
+    fill:none; stroke:var(--amber); stroke-width:1;
+    opacity:0; transform-origin:center;
+  }
+  .sat-marker.is-selected .ring{ opacity:0.8; animation:pulse-ring 1.8s ease-out infinite; }
+  @keyframes pulse-ring{
+    0%{ opacity:0.8; transform:scale(1); }
+    100%{ opacity:0; transform:scale(3.2); }
+  }
+
+  .map-caption{
+    position:absolute; left:16px; bottom:12px;
+    font-family:'Space Mono', monospace; font-size:9px;
+    color:var(--text-faint); letter-spacing:0.1em;
+    display:flex; gap:16px;
+  }
+  .map-caption span b{ color:var(--text-dim); }
+  .legend-key{ display:flex; align-items:center; gap:5px; }
+  .legend-key i{ width:7px; height:7px; border-radius:50%; display:inline-block; }
+
+  /* ---------- DETAIL PANEL ---------- */
+  #detail{
+    background:var(--bg-panel);
+    border-left:1px solid var(--line);
+    padding:0;
+    overflow-y:auto;
+    min-height:0;
+  }
+  .detail-empty{
+    padding:40px 20px; color:var(--text-faint);
+    font-family:'Space Mono', monospace; font-size:11px;
+    letter-spacing:0.08em; line-height:1.8; text-align:center;
+  }
+  .detail-head{
+    padding:16px; border-bottom:1px solid var(--line);
+    background:var(--bg-panel-raised);
+  }
+  .detail-head .id{ font-family:'JetBrains Mono', monospace; font-size:20px; font-weight:700; color:var(--amber); }
+  .detail-head .status-line{ margin-top:6px; display:flex; align-items:center; gap:6px; }
+  .status-pill{
+    font-family:'Space Mono', monospace; font-size:10px; letter-spacing:0.08em;
+    padding:2px 8px; border-radius:9px; text-transform:uppercase;
+  }
+  .status-pill.NOMINAL{ color:var(--green); background:rgba(62,207,110,0.12); }
+  .status-pill.DEGRADED{ color:var(--yellow); background:rgba(255,214,102,0.12); }
+  .status-pill.SAFE{ color:var(--red); background:rgba(255,92,92,0.12); }
+  .status-pill.LOS{ color:var(--text-dim); background:rgba(255,255,255,0.05); }
+
+  .detail-body{ padding:16px; }
+  .metric-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px; }
+  .metric .l{ font-family:'Space Mono', monospace; font-size:9px; letter-spacing:0.08em; color:var(--text-dim); text-transform:uppercase; }
+  .metric .v{ font-family:'JetBrains Mono', monospace; font-size:16px; color:var(--text); margin-top:4px; }
+  .metric .v small{ color:var(--text-dim); font-size:11px; }
+
+  .section-title{
+    font-family:'Space Mono', monospace; font-size:10px; letter-spacing:0.1em;
+    color:var(--text-dim); text-transform:uppercase;
+    border-bottom:1px solid var(--line); padding-bottom:6px; margin:18px 0 10px;
+  }
+  .bar-row{ margin-bottom:12px; }
+  .bar-row .top{ display:flex; justify-content:space-between; font-family:'JetBrains Mono', monospace; font-size:11px; margin-bottom:4px; }
+  .bar-track{ height:5px; background:var(--bg-void); border:1px solid var(--line); border-radius:3px; overflow:hidden; }
+  .bar-fill{ height:100%; background:var(--cyan); }
+  .bar-fill.warn{ background:var(--yellow); }
+  .bar-fill.crit{ background:var(--red); }
+
+  .kv-row{ display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed var(--line); font-size:12px; }
+  .kv-row .k{ color:var(--text-dim); font-family:'Space Mono', monospace; font-size:10px; letter-spacing:0.05em; text-transform:uppercase; }
+  .kv-row .v{ font-family:'JetBrains Mono', monospace; }
+
+  /* ---------- LOG TICKER ---------- */
+  #logbar{
+    background:var(--bg-panel);
+    border-top:1px solid var(--line);
+    padding:8px 16px;
+    display:flex;
+    gap:14px;
+    align-items:center;
+  }
+  .log-tag{
+    font-family:'Space Mono', monospace; font-size:9px; letter-spacing:0.12em;
+    color:var(--amber); flex-shrink:0; text-transform:uppercase;
+    border:1px solid var(--amber-dim); padding:3px 7px; border-radius:2px;
+  }
+  #log-scroll{
+    flex:1; overflow:hidden; height:18px; position:relative;
+  }
+  #log-inner{
+    font-family:'JetBrains Mono', monospace; font-size:11.5px;
+    color:var(--text-dim);
+    white-space:nowrap;
+    position:absolute; top:0; left:0;
+  }
+  #log-inner .fresh{ color:var(--cyan); }
+  #log-inner .sep{ color:var(--text-faint); margin:0 18px; }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 980px){
+    #main{ grid-template-columns:1fr; grid-template-rows:auto 1fr auto; }
+    #sidebar{ border-right:none; border-bottom:1px solid var(--line); max-height:160px; }
+    #detail{ border-left:none; border-top:1px solid var(--line); max-height:260px; }
+    .stat-strip{ display:none; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .sweep{ display:none; }
+    .sat-marker.is-selected .ring{ animation:none; opacity:0.4; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div class="brand-text">
+        <h1>VELA NETWORK</h1>
+        <div class="sub">CONSTELLATION OPERATIONS CONSOLE</div>
+      </div>
+    </div>
+
+    <div class="stat-strip" id="stat-strip" aria-label="Fleet status summary">
+      <div class="stat"><div class="n" id="stat-total">—</div><div class="l">Tracked</div></div>
+      <div class="stat nominal"><div class="n" id="stat-nominal">—</div><div class="l">Nominal</div></div>
+      <div class="stat degraded"><div class="n" id="stat-degraded">—</div><div class="l">Degraded</div></div>
+      <div class="stat fault"><div class="n" id="stat-fault">—</div><div class="l">Safe / LOS</div></div>
+    </div>
+
+    <div class="clock-block">
+      <div class="time mono" id="clock-time">--:--:--</div>
+      <div class="date" id="clock-date">MISSION ELAPSED —</div>
+    </div>
+  </header>
+
+  <div id="main">
+
+    <aside id="sidebar" aria-label="Fleet list">
+      <div class="sidebar-head">
+        <div class="label">Fleet — <span id="fleet-count">0</span> assets</div>
+        <input id="search" type="text" placeholder="Search designator…" aria-label="Search satellites">
+        <div class="filter-row" id="filter-row">
+          <button class="filter-chip active" data-filter="ALL">All</button>
+          <button class="filter-chip" data-filter="LEO">LEO</button>
+          <button class="filter-chip" data-filter="MEO">MEO</button>
+          <button class="filter-chip" data-filter="GEO">GEO</button>
+        </div>
+      </div>
+      <div id="fleet-list" role="list"></div>
+    </aside>
+
+    <main id="map-wrap" aria-label="Live constellation map">
+      <div class="sweep" id="sweep"></div>
+      <div class="map-caption">
+        <span><b>PROJ</b> EQUIRECTANGULAR</span>
+        <span><b>REF</b> WGS84 / SIM-TLE</span>
+        <span class="legend-key"><i style="background:var(--cyan)"></i> nominal track</span>
+        <span class="legend-key"><i style="background:var(--amber)"></i> selected</span>
+      </div>
+    </main>
+
+    <aside id="detail" aria-label="Satellite detail">
+      <div class="detail-empty" id="detail-empty">
+        SELECT AN ASSET<br>FROM THE FLEET LIST<br>OR MAP TO VIEW<br>TELEMETRY
+      </div>
+      <div id="detail-content" style="display:none;"></div>
+    </aside>
+
+  </div>
+
+  <footer id="logbar">
+    <div class="log-tag">Live Feed</div>
+    <div id="log-scroll"><div id="log-inner" class="mono"></div></div>
+  </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script>
+/* =========================================================
+   VELA NETWORK — fictional constellation ops console
+   All satellites, telemetry and events are simulated fiction.
+   ========================================================= */
+
+const DEG = Math.PI/180;
+const EARTH_ROT_DEG_PER_MIN = 360/1436.07; // sidereal day drift
+
+// ---------- Fleet generation ----------
+const GROUND_STATIONS = ["SVALBARD","PUNTA ARENAS","DUBAI","WELLINGTON","REYKJAVIK","MAURITIUS","FAIRBANKS","HOBART"];
+const NAMES_LEO_PREFIX = "VEL";
+const rand = (a,b)=> a + Math.random()*(b-a);
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+
+function makeFleet(){
+  const fleet = [];
+  let n = 1;
+
+  // 30 LEO imaging/comms sats
+  for(let i=0;i<30;i++){
+    const inc = rand(35, 98);
+    fleet.push({
+      id: `${NAMES_LEO_PREFIX}-${String(n++).padStart(2,'0')}`,
+      class: 'LEO',
+      role: pick(['EARTH OBS','COMMS RELAY','EARTH OBS','SIGINT','COMMS RELAY']),
+      inc: inc,
+      period: rand(90, 118), // minutes
+      raan: rand(0,360),
+      phase0: rand(0,360),
+      altitude: Math.round(rand(480, 720)),
+      status: weightedStatus(),
+      battery: Math.round(rand(78,100)),
+      signal: Math.round(rand(-92,-58)),
+      launched: `20${Math.floor(rand(24,27))}`,
+    });
+  }
+  // 3 MEO nav sats
+  for(let i=0;i<3;i++){
+    fleet.push({
+      id: `VEL-N${i+1}`,
+      class: 'MEO',
+      role: 'NAVIGATION',
+      inc: rand(50,60),
+      period: rand(670,720),
+      raan: rand(0,360),
+      phase0: rand(0,360),
+      altitude: 20180 + Math.round(rand(-40,40)),
+      status: weightedStatus(0.9),
+      battery: Math.round(rand(85,100)),
+      signal: Math.round(rand(-70,-50)),
+      launched: `20${Math.floor(rand(22,25))}`,
+    });
+  }
+  // 4 GEO relay sats
+  const geoLons = [-100, -20, 60, 140];
+  for(let i=0;i<4;i++){
+    fleet.push({
+      id: `VEL-G${i+1}`,
+      class: 'GEO',
+      role: 'COMMS RELAY',
+      inc: 0.4,
+      period: 1436.07,
+      raan: geoLons[i],
+      phase0: 0,
+      altitude: 35786,
+      status: weightedStatus(0.95),
+      battery: Math.round(rand(90,100)),
+      signal: Math.round(rand(-60,-45)),
+      launched: `20${Math.floor(rand(20,24))}`,
+      geoLon: geoLons[i],
+    });
+  }
+  return fleet;
+}
+
+function weightedStatus(nominalBias=0.8){
+  const r = Math.random();
+  if(r < nominalBias) return 'NOMINAL';
+  if(r < nominalBias + 0.10) return 'DEGRADED';
+  if(r < nominalBias + 0.16) return 'SAFE';
+  return 'LOS';
+}
+
+const fleet = makeFleet();
+let selectedId = null;
+let simMinutes = 0; // simulated mission time, advances fast
+const SIM_SPEED = 40; // simulated minutes per real second
+
+function orbitPosition(sat, tMin){
+  if(sat.class === 'GEO'){
+    return { lat: (Math.sin(tMin*0.001 + (sat.raan||0))*1.2), lon: sat.geoLon };
+  }
+  const inc = sat.inc*DEG;
+  const u = (2*Math.PI*(tMin/sat.period)) + sat.phase0*DEG; // argument of latitude
+  const lat = Math.asin( Math.sin(inc) * Math.sin(u) ) / DEG;
+  const lonOrbit = Math.atan2( Math.cos(inc)*Math.sin(u), Math.cos(u) ) / DEG;
+  let lon = sat.raan + lonOrbit - EARTH_ROT_DEG_PER_MIN * tMin;
+  lon = ((lon + 180) % 360 + 360) % 360 - 180;
+  return { lat, lon };
+}
+
+function groundTrackPath(sat, tMin, spanMin, steps){
+  const pts = [];
+  for(let i=0;i<=steps;i++){
+    const t = tMin - spanMin + (spanMin*2*i/steps);
+    pts.push(orbitPosition(sat, t));
+  }
+  return pts;
+}
+
+// ---------- Map (D3) ----------
+const mapWrap = document.getElementById('map-wrap');
+const svg = d3.select(mapWrap).append('svg');
+const gLand = svg.append('g').attr('class','land-layer');
+const gGrat = svg.append('g').attr('class','grat-layer');
+const gTrails = svg.append('g').attr('class','trail-layer');
+const gSats = svg.append('g').attr('class','sat-layer');
+
+let projection = d3.geoEquirectangular();
+let path = d3.geoPath(projection);
+let worldFeatures = null;
+
+function sizeMap(){
+  const w = mapWrap.clientWidth, h = mapWrap.clientHeight;
+  svg.attr('viewBox', `0 0 ${w} ${h}`);
+  projection.fitSize([w*0.94, h*0.9], {type:'Sphere'});
+  const [[x0,y0],[x1,y1]] = path.bounds({type:'Sphere'});
+  const tx = (w - (x1-x0))/2 - x0;
+  const ty = (h - (y1-y0))/2 - y0;
+  projection.translate([projection.translate()[0]+tx, projection.translate()[1]+ty]);
+  if(worldFeatures) gLand.selectAll('path').attr('d', path);
+  gGrat.selectAll('path').attr('d', path);
+}
+
+// graticule + sphere outline
+const graticule = d3.geoGraticule().step([20,20]);
+gGrat.append('path').datum(graticule).attr('class','graticule');
+gGrat.append('path').datum({type:'Sphere'}).attr('class','sphere-outline');
+
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+  .then(r => r.json())
+  .then(topo => {
+    const geo = topojson.feature(topo, topo.objects.countries);
+    worldFeatures = geo;
+    gLand.selectAll('path').data(geo.features).enter().append('path').attr('class','land');
+    sizeMap();
+  })
+  .catch(()=>{ /* offline fallback: graticule-only map still renders */ });
+
+window.addEventListener('resize', sizeMap);
+sizeMap();
+
+// ---------- Sidebar ----------
+const fleetListEl = document.getElementById('fleet-list');
+const fleetCountEl = document.getElementById('fleet-count');
+let activeFilter = 'ALL';
+let searchTerm = '';
+
+function renderFleetList(){
+  const filtered = fleet.filter(s =>
+    (activeFilter==='ALL' || s.class===activeFilter) &&
+    s.id.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+  fleetCountEl.textContent = fleet.length;
+  fleetListEl.innerHTML = '';
+  filtered.forEach(s => {
+    const row = document.createElement('button');
+    row.className = 'sat-row' + (s.id===selectedId ? ' selected' : '');
+    row.setAttribute('role','listitem');
+    row.innerHTML = `<span class="dot ${s.status}"></span><span class="id">${s.id}</span><span class="orbit-badge">${s.class}</span>`;
+    row.addEventListener('click', ()=> selectSat(s.id));
+    fleetListEl.appendChild(row);
+  });
+}
+
+document.getElementById('search').addEventListener('input', e=>{
+  searchTerm = e.target.value; renderFleetList();
+});
+document.querySelectorAll('.filter-chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    activeFilter = chip.dataset.filter;
+    renderFleetList();
+  });
+});
+
+// ---------- Detail panel ----------
+const detailEmpty = document.getElementById('detail-empty');
+const detailContent = document.getElementById('detail-content');
+
+function selectSat(id){
+  selectedId = id;
+  renderFleetList();
+  renderDetail();
+}
+
+function statusBarClass(pct){
+  if(pct < 30) return 'crit';
+  if(pct < 60) return 'warn';
+  return '';
+}
+
+function renderDetail(){
+  const s = fleet.find(f=>f.id===selectedId);
+  if(!s){ detailEmpty.style.display='block'; detailContent.style.display='none'; return; }
+  detailEmpty.style.display='none';
+  detailContent.style.display='block';
+
+  const pos = orbitPosition(s, simMinutes);
+  const velocity = s.class==='GEO' ? 3.07 : (7.8 - (s.altitude/100000));
+  const nextStation = pick(GROUND_STATIONS);
+  const nextPassMin = Math.round(rand(4,90));
+
+  detailContent.innerHTML = `
+    <div class="detail-head">
+      <div class="id">${s.id}</div>
+      <div class="status-line">
+        <span class="status-pill ${s.status}">${s.status}</span>
+        <span class="label">${s.role}</span>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="metric-grid">
+        <div class="metric"><div class="l">Latitude</div><div class="v">${pos.lat.toFixed(2)}<small>°</small></div></div>
+        <div class="metric"><div class="l">Longitude</div><div class="v">${pos.lon.toFixed(2)}<small>°</small></div></div>
+        <div class="metric"><div class="l">Altitude</div><div class="v">${s.altitude.toLocaleString()}<small> km</small></div></div>
+        <div class="metric"><div class="l">Velocity</div><div class="v">${velocity.toFixed(2)}<small> km/s</small></div></div>
+        <div class="metric"><div class="l">Inclination</div><div class="v">${s.inc.toFixed(1)}<small>°</small></div></div>
+        <div class="metric"><div class="l">Period</div><div class="v">${s.period.toFixed(0)}<small> min</small></div></div>
+      </div>
+
+      <div class="section-title">Power &amp; Link</div>
+      <div class="bar-row">
+        <div class="top"><span>Battery</span><span>${s.battery}%</span></div>
+        <div class="bar-track"><div class="bar-fill ${statusBarClass(s.battery)}" style="width:${s.battery}%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="top"><span>Signal</span><span>${s.signal} dBm</span></div>
+        <div class="bar-track"><div class="bar-fill ${statusBarClass((s.signal+100)*2)}" style="width:${Math.max(4,(s.signal+100)*2)}%"></div></div>
+      </div>
+
+      <div class="section-title">Orbit &amp; Pass</div>
+      <div class="kv-row"><span class="k">Orbit class</span><span class="v">${s.class}</span></div>
+      <div class="kv-row"><span class="k">RAAN</span><span class="v">${s.raan.toFixed(1)}°</span></div>
+      <div class="kv-row"><span class="k">Launched</span><span class="v">${s.launched}</span></div>
+      <div class="kv-row"><span class="k">Next AOS</span><span class="v">${nextStation}</span></div>
+      <div class="kv-row"><span class="k">Time to AOS</span><span class="v">${nextPassMin} min</span></div>
+    </div>
+  `;
+}
+
+// ---------- Rendering loop ----------
+function project(p){
+  const xy = projection([p.lon, p.lat]);
+  return xy || [-9999,-9999];
+}
+
+function render(){
+  // trails
+  const trailData = fleet.filter(s=>s.class!=='GEO').map(s=>({
+    id:s.id, sel: s.id===selectedId,
+    pts: groundTrackPath(s, simMinutes, s.period*0.4, 40)
+  }));
+  const lineGen = d3.line().x(d=>project(d)[0]).y(d=>project(d)[1]).defined(d=>project(d)[0]>-9000);
+
+  const trailSel = gTrails.selectAll('path.trail').data(trailData, d=>d.id);
+  trailSel.enter().append('path').attr('class','trail')
+    .merge(trailSel)
+    .attr('class', d=> 'trail' + (d.sel ? ' selected-trail':''))
+    .attr('d', d=>lineGen(d.pts));
+  trailSel.exit().remove();
+
+  // satellites
+  const satData = fleet.map(s=>({ s, pos: orbitPosition(s, simMinutes) }));
+  const satSel = gSats.selectAll('g.sat-marker').data(satData, d=>d.s.id);
+
+  const enter = satSel.enter().append('g').attr('class','sat-marker')
+    .on('click', (ev,d)=> selectSat(d.s.id));
+  enter.append('circle').attr('class','ring').attr('r',9);
+  enter.append('circle').attr('class','core').attr('r',2.6);
+  enter.append('title');
+
+  const merged = enter.merge(satSel);
+  merged
+    .attr('class', d=> `sat-marker ${d.s.status}` + (d.s.id===selectedId ? ' is-selected':''))
+    .attr('transform', d=>{ const xy=project(d.pos); return `translate(${xy[0]},${xy[1]})`; });
+  merged.select('title').text(d=>`${d.s.id} — ${d.s.role}`);
+
+  satSel.exit().remove();
+}
+
+// ---------- Clock / stats ----------
+function updateClock(){
+  const now = new Date();
+  document.getElementById('clock-time').textContent = now.toUTCString().split(' ')[4] + ' UTC';
+  const h = Math.floor(simMinutes/60), m = Math.floor(simMinutes%60);
+  document.getElementById('clock-date').textContent = `MET +${String(h).padStart(3,'0')}:${String(m).padStart(2,'0')}`;
+}
+
+function updateStats(){
+  const counts = { NOMINAL:0, DEGRADED:0, SAFE:0, LOS:0 };
+  fleet.forEach(s=>counts[s.status]++);
+  document.getElementById('stat-total').textContent = fleet.length;
+  document.getElementById('stat-nominal').textContent = counts.NOMINAL;
+  document.getElementById('stat-degraded').textContent = counts.DEGRADED;
+  document.getElementById('stat-fault').textContent = counts.SAFE + counts.LOS;
+}
+
+// ---------- Log ticker ----------
+const LOG_TEMPLATES = [
+  s=>`${s.id} — AOS at ${pick(GROUND_STATIONS)}`,
+  s=>`${s.id} — LOS, next pass in ${Math.round(rand(20,90))} min`,
+  s=>`${s.id} — battery nominal at ${s.battery}%`,
+  s=>`${s.id} — entered eclipse`,
+  s=>`${s.id} — exited eclipse, solar charging resumed`,
+  s=>`${s.id} — telemetry checksum OK`,
+  s=>`${s.id} — downlink handoff to ${pick(GROUND_STATIONS)}`,
+  s=>`${s.id} — reaction wheel bias within tolerance`,
+  s=>`${s.id} — payload duty cycle nominal`,
+];
+let logLine = "AWAITING TELEMETRY…";
+function pushLog(){
+  const s = pick(fleet);
+  const msg = pick(LOG_TEMPLATES)(s);
+  const stamp = new Date().toISOString().substr(11,8);
+  logLine = `[${stamp}Z] ${msg}`;
+  const el = document.getElementById('log-inner');
+  el.innerHTML = `<span class="fresh">${logLine}</span>`;
+  el.style.transform = 'translateX(0)';
+  requestAnimationFrame(()=> scrollLog(el));
+}
+function scrollLog(el){
+  const container = document.getElementById('log-scroll');
+  const cw = container.clientWidth, ew = el.scrollWidth;
+  if(ew <= cw) return;
+  const distance = ew - cw + 40;
+  const duration = distance * 22; // ms
+  el.style.transition = `transform ${duration}ms linear`;
+  requestAnimationFrame(()=>{ el.style.transform = `translateX(-${distance}px)`; });
+}
+
+// occasional status flips for a "living" fleet
+function maybeFlipStatus(){
+  if(Math.random() < 0.12){
+    const s = pick(fleet);
+    s.status = weightedStatus(0.75);
+    renderFleetList();
+    if(s.id===selectedId) renderDetail();
+    updateStats();
+  }
+}
+
+// ---------- Main loop ----------
+let lastTs = performance.now();
+function tick(ts){
+  const dt = (ts - lastTs)/1000; lastTs = ts;
+  simMinutes += dt * SIM_SPEED;
+  render();
+  updateClock();
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+setInterval(updateStats, 1000);
+setInterval(pushLog, 2600);
+setInterval(maybeFlipStatus, 4000);
+setInterval(()=>{ if(selectedId) renderDetail(); }, 3000);
+
+// init
+renderFleetList();
+updateStats();
+pushLog();
+</script>
+</body>
+</html>
