@@ -25,6 +25,14 @@ export function StatusBar() {
       <span className="ml-auto hidden shrink-0 text-secondary/70 sm:inline">
         SPEN // UNCLASSIFIED · TRAINING DATA
       </span>
+      <a
+        href="https://github.com/ozbayemrah/TestMap"
+        target="_blank"
+        rel="noreferrer"
+        className="shrink-0 text-secondary/70 underline-offset-4 transition-colors hover:text-accent hover:underline"
+      >
+        ABOUT THE PROJECT
+      </a>
     </footer>
   );
 }
