@@ -1,6 +1,5 @@
-# 🔷 SPEN — Global Intelligence Dashboard
+# SPEN — Global Intelligence Dashboard
 
-*"Securing Tomorrow's World, Today"*
 
 A production-grade geospatial intelligence console: a 2D/3D CesiumJS globe with
 **26 intelligence layers** (19 curated static, 7 live/animated), a **real-time
