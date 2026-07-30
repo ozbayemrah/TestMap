@@ -137,8 +137,8 @@ export function useLiveData(): void {
           'orbitalSurveillance',
           runtime.renderer.updateMoving(LAYER_MAP.orbitalSurveillance, satellites.map(satToMover), SATELLITES_REFRESH_MS),
         );
-      } catch {
-        /* server offline */
+      } catch (err) {
+        console.error('[useLiveData] satellites tick failed:', err);
       }
     };
     void tick();
