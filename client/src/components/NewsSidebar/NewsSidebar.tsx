@@ -15,7 +15,6 @@ export function NewsSidebar() {
   const loading = useNewsStore((s) => s.loading);
   const error = useNewsStore((s) => s.error);
   const lastUpdated = useNewsStore((s) => s.lastUpdated);
-  const source = useNewsStore((s) => s.source);
   const newCount = useNewsStore((s) => s.newCount);
   const clearNewCount = useNewsStore((s) => s.clearNewCount);
   const { refresh } = useNews();
@@ -55,9 +54,6 @@ export function NewsSidebar() {
           {newCount > 0 ? (
             <span className="rounded-full bg-cyber-red px-1.5 text-[0.75rem] font-bold text-white">+{newCount}</span>
           ) : null}
-          <span className="truncate text-[0.75rem] uppercase tracking-widest text-accent-contrast/60" title={source}>
-            {source}
-          </span>
         </div>
         <div className="flex items-center gap-1.5">
           <button
@@ -67,9 +63,10 @@ export function NewsSidebar() {
               void refresh();
             }}
             aria-label="Refresh news"
-            className="rounded-md border border-accent-contrast/40 px-2 py-0.5 text-[0.8125rem] text-accent-contrast/70 transition-colors hover:border-accent-contrast hover:text-accent-contrast"
+            className="flex h-[140px] w-[140px] shrink-0 flex-col items-center justify-center gap-1 border border-accent-contrast/40 text-accent-contrast/70 transition-colors hover:border-accent-contrast hover:text-accent-contrast"
           >
-            ↻ {lastUpdated ? timeAgo(lastUpdated) : '—'}
+            <span className="text-3xl leading-none">↻</span>
+            <span className="text-[0.8125rem] leading-none">{lastUpdated ? timeAgo(lastUpdated) : '—'}</span>
           </button>
           <button
             type="button"

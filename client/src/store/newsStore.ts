@@ -4,6 +4,8 @@ import type { NewsArticle, NewsCategory } from '../types';
 export interface NewsState {
   articles: NewsArticle[];
   category: NewsCategory;
+  /** Article sources (by name) the user has unchecked — hidden from the feed. */
+  disabledSources: Set<string>;
   loading: boolean;
   error: string | null;
   lastUpdated: string | null;
@@ -12,6 +14,7 @@ export interface NewsState {
   newCount: number;
   setArticles: (articles: NewsArticle[], source: string) => void;
   setCategory: (category: NewsCategory) => void;
+  toggleSource: (source: string) => void;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
   clearNewCount: () => void;
@@ -20,6 +23,7 @@ export interface NewsState {
 export const useNewsStore = create<NewsState>((set, get) => ({
   articles: [],
   category: 'all',
+  disabledSources: new Set(),
   loading: false,
   error: null,
   lastUpdated: null,
@@ -38,12 +42,23 @@ export const useNewsStore = create<NewsState>((set, get) => ({
     }));
   },
   setCategory: (category) => set({ category, newCount: 0 }),
+  toggleSource: (source) =>
+    set((state) => {
+      const next = new Set(state.disabledSources);
+      if (next.has(source)) next.delete(source);
+      else next.add(source);
+      return { disabledSources: next };
+    }),
   setLoading: (loading) => set({ loading }),
   setError: (error) => set({ error }),
   clearNewCount: () => set({ newCount: 0 }),
 }));
 
+export const selectArticleSources = (state: NewsState): string[] =>
+  Array.from(new Set(state.articles.map((a) => a.source))).sort();
+
 export const selectFilteredArticles = (state: NewsState): NewsArticle[] =>
-  state.category === 'all'
-    ? state.articles
-    : state.articles.filter((a) => a.category === state.category);
+  state.articles.filter(
+    (a) =>
+      (state.category === 'all' || a.category === state.category) && !state.disabledSources.has(a.source),
+  );
